@@ -1,0 +1,13 @@
+# Core libraries
+llama-index==0.9.1
+transformers==4.31.0
+torch==2.2.0
+huggingface-hub==0.16.4
+accelerate==0.20.3
+
+# Utilities used in your repo
+nest-asyncio==1.5.8
+
+# Optional (only if you plan 4-bit/model-optimizations or sentence embeddings)
+# bitsandbytes==0.41.0
+# sentence-transformers==2.2.2
