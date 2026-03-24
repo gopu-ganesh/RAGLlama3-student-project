@@ -22,7 +22,7 @@ from llama_index.core.agent import ReActAgent
 
 import nest_asyncio
 
-import LLMTasks
+import LLMtasks
 from LLMInit import initialize_LLM
 from RAGMathFunctions import *
 
@@ -34,7 +34,7 @@ def main():
     print("----------------\n")
 
     statement = "The fundamental idea in low rank adaptation is: "
-    response = LLMTasks.LLM_generation_complete(llm, statement)
+    response = LLMtasks.LLM_generation_complete(llm, statement)
     print(response)  # the response is reasonable
 
     print("----------------\n")
@@ -50,12 +50,12 @@ def main():
             content="Introduce your club to other engineering students.",
         ),
     ]
-    response = LLMTasks.LLM_generation_chat(llm, messages)
+    response = LLMtasks.LLM_generation_chat(llm, messages)
     print(response)
     print("----------------\n")
 
     prompt = "What are the specializations offered in the MS in AI at University of Bridgeport?"
-    response = LLMTasks.LLM_generation_complete(llm, prompt)
+    response = LLMtasks.LLM_generation_complete(llm, prompt)
     print(response)  # the response is not proper as Llama does not have domain knowledge for UB
 
     # This can be improved by the use of RAG as you will discover later
@@ -65,7 +65,7 @@ def main():
     topk = 2  # experiment by changing this number
     prompt = "What are the specializations offered in the MS in AI at University of Bridgeport?"
     # prompt = "How many credits are required for MS in AI at UB?"
-    response = LLMTasks.LLM_RAG_simple(llm, prompt, input_files, topk)
+    response = LLMtasks.LLM_RAG_simple(llm, prompt, input_files, topk)
     print("\n-----RAG Response based on MSAI.txt document--------\n", response)
 
     # ---------------Having LLMs do Math based on custom RAG Math functions----
@@ -107,12 +107,14 @@ def main():
     ub_docs = SimpleDirectoryReader(
         input_files=["data/catalog-2022-2023.pdf"]
     ).load_data()
+    ub_index = VectorStoreIndex.from_documents(ub_docs)
+    ub_index.storage_context.persist(persist_dir="ub_lyft")
     
 
     # create indices
-    lyft_index = VectorStoreIndex.from_documents(lyft_docs)
-    uber_index = VectorStoreIndex.from_documents(uber_docs)
-    ub_index = VectorStoreIndex.from_documents(ub_docs)
+    #lyft_index = VectorStoreIndex.from_documents(lyft_docs)
+    #uber_index = VectorStoreIndex.from_documents(uber_docs)
+    #ub_index = VectorStoreIndex.from_documents(ub_docs)
 
     # create query engines
     lyft_engine = lyft_index.as_query_engine(similarity_top_k=3)
@@ -174,3 +176,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(int(main() or 0))
+
+ 
