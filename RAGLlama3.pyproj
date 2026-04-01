@@ -8793,6 +8793,8 @@
     <Folder Include=".venv\share\man\man1\" />
     <Folder Include="data\" />
     <Folder Include="Frontend\" />
+    <Folder Include="storage_lyft\" />
+    <Folder Include="storage_uber\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />
@@ -26039,6 +26041,16 @@
     <Content Include="Dockerfile" />
     <Content Include="Frontend\Index.html" />
     <Content Include="requirements.txt" />
+    <Content Include="storage_lyft\default__vector_store.json" />
+    <Content Include="storage_lyft\docstore.json" />
+    <Content Include="storage_lyft\graph_store.json" />
+    <Content Include="storage_lyft\image__vector_store.json" />
+    <Content Include="storage_lyft\index_store.json" />
+    <Content Include="storage_uber\default__vector_store.json" />
+    <Content Include="storage_uber\docstore.json" />
+    <Content Include="storage_uber\graph_store.json" />
+    <Content Include="storage_uber\image__vector_store.json" />
+    <Content Include="storage_uber\index_store.json" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in
