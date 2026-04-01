@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Search — Powered by Llama 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: #888;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.85rem 1.2rem;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+        }
+
+            input:focus {
+                border-color: #a78bfa;
+            }
+
+        button {
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            background: #a78bfa;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            button:hover {
+                background: #7c3aed;
+            }
+
+            button:disabled {
+                background: #444;
+                cursor: not-allowed;
+            }
+
+        .answer-box {
+            margin-top: 2rem;
+            width: 100%;
+            max-width: 680px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: none;
+        }
+
+            .answer-box.visible {
+                display: block;
+            }
+
+        .answer-label {
+            font-size: 0.75rem;
+            color: #a78bfa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+        }
+
+        .answer-text {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #e2e2e2;
+        }
+
+        .loading {
+            color: #888;
+            font-style: italic;
+        }
+
+        .examples {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            max-width: 680px;
+        }
+
+        .chip {
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #aaa;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+            .chip:hover {
+                border-color: #a78bfa;
+                color: #a78bfa;
+            }
+    </style>
+</head>
+<body>
+
+    <h1>RAG Search Engine</h1>
+    <p class="subtitle">Powered by Llama 3.1 · Vector databases · Real financial data</p>
+
+    <div class="search-box">
+        <input type="text" id="query" placeholder="Ask about Lyft, Uber financials or do math..." />
+        <button id="btn" onclick="askQuestion()">Ask</button>
+    </div>
+
+    <div class="examples">
+        <span class="chip" onclick="setQ(this)">What was Lyft's revenue in 2021?</span>
+        <span class="chip" onclick="setQ(this)">What was Uber's revenue in 2021?</span>
+        <span class="chip" onclick="setQ(this)">What is 100*6 - 5 + 10?</span>
+        <span class="chip" onclick="setQ(this)">Area of circle with radius 10?</span>
+    </div>
+
+    <div class="answer-box" id="answerBox">
+        <div class="answer-label">Answer</div>
+        <div class="answer-text" id="answerText"></div>
+    </div>
+
+    <script>
+  // Replace with your HuggingFace Space URL
+  const API_URL = "https://YOUR_USERNAME-ragllama3.hf.space/ask";
+
+  function setQ(el) {
+    document.getElementById("query").value = el.textContent;
+  }
+
+  async function askQuestion() {
+    const question = document.getElementById("query").value.trim();
+    if (!question) return;
+
+    const btn = document.getElementById("btn");
+    const box = document.getElementById("answerBox");
+    const text = document.getElementById("answerText");
+
+    btn.disabled = true;
+    btn.textContent = "Thinking...";
+    box.classList.add("visible");
+    text.innerHTML = '<span class="loading">Searching through documents...</span>';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      const data = await res.json();
+      text.textContent = data.answer;
+    } catch (err) {
+      text.textContent = "Error connecting to the API. Please try again.";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Ask";
+  }
+
+  document.getElementById("query").addEventListener("keydown", e => {
+    if (e.key === "Enter") askQuestion();
+  });
+    </script>
+</body>
+</html>
