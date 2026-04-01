@@ -6795,9 +6795,11 @@
     <Compile Include=".venv\Lib\site-packages\_distutils_hack\override.py" />
     <Compile Include=".venv\Lib\site-packages\_distutils_hack\__init__.py" />
     <Compile Include=".venv\Lib\site-packages\_yaml\__init__.py" />
+    <Compile Include="app.py" />
     <Compile Include="LLMInit.py" />
     <Compile Include="LLMtasks.py" />
     <Compile Include="RAGLlama3.py" />
+    <Compile Include="RAGMathFunctions.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".venv\" />
@@ -8790,6 +8792,7 @@
     <Folder Include=".venv\share\man\" />
     <Folder Include=".venv\share\man\man1\" />
     <Folder Include="data\" />
+    <Folder Include="Frontend\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />
@@ -26033,6 +26036,8 @@
     <Content Include="data\lyft_2021.pdf" />
     <Content Include="data\MSAI.txt" />
     <Content Include="data\uber_2021.pdf" />
+    <Content Include="Dockerfile" />
+    <Content Include="Frontend\Index.html" />
     <Content Include="requirements.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />

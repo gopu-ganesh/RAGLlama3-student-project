@@ -7,3 +7,15 @@
 /.vs/
 ragl3
 /ragl3
+__pycache__/
+*.pyc
+.env
+venv/
+*.egg-info/
+.DS_Store
+data/lyft_2021.pdf
+data/uber_2021.pdf
+data/catalog-2022-2023.pdf
+
+# Don't upload venv
+.venv/

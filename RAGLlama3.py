@@ -1,6 +1,8 @@
 import sys
 import torch
 import json
+import asyncio
+from llama_index.core.workflow import Context
 from typing import Sequence, List
 
 from llama_index.core import (
@@ -29,7 +31,7 @@ from RAGMathFunctions import *
 # Ref: https://docs.llamaindex.ai
 
 
-def main():
+async def main():
     llm = initialize_LLM()  # initialize Llama-3
     print("----------------\n")
 
@@ -79,47 +81,52 @@ def main():
 
     # ReAct agent with tools - doing math
     agent = ReActAgent(
-        tools=[multiply_tool, add_tool, subtract_tool, divide_tool, circle_area_tool],
-        llm=llm,
-        verbose=True,
+    tools=[multiply_tool, add_tool, subtract_tool, divide_tool, circle_area_tool],
+    llm=llm,
+    verbose=True,
     )
 
-    response = agent.chat("What is 100*6-5+10 ?")  # result should be 605
+    ctx = Context(agent)
+
+    handler = agent.run("What is 100*6-5+10 ?", ctx=ctx)
+    response = await handler
     print(str(response))
 
-    response = agent.chat("What is the area of a circle with radius 10")  # 314.15
+    handler = agent.run("What is the area of a circle with radius 10", ctx=ctx)
+    response = await handler
     print(str(response))
 
     # ------------- ReAct Agent With RAG QueryEngine Tools------------------
     # ----using pdf documents as domain knowledge for RAG-------------------
-    lyft_docs = SimpleDirectoryReader(
-        input_files=["data/lyft_2021.pdf"]
-    ).load_data()
-    lyft_index = VectorStoreIndex.from_documents(lyft_docs)
-    lyft_index.storage_context.persist(persist_dir="storage_lyft")
+    # lyft_docs = SimpleDirectoryReader(
+    #     input_files=["data/lyft_2021.pdf"]
+    # ).load_data()
+    # lyft_index = VectorStoreIndex.from_documents(lyft_docs)
+    # lyft_index.storage_context.persist(persist_dir="storage_lyft")
 
-    uber_docs = SimpleDirectoryReader(
-        input_files=["data/uber_2021.pdf"]
-    ).load_data()
-    uber_index = VectorStoreIndex.from_documents(lyft_docs)
-    uber_index.storage_context.persist(persist_dir="storage_uber")
+    # uber_docs = SimpleDirectoryReader(
+    #     input_files=["data/uber_2021.pdf"]
+    # ).load_data()
+    # uber_index = VectorStoreIndex.from_documents(uber_docs)
+    # uber_index.storage_context.persist(persist_dir="storage_uber")
 
-    ub_docs = SimpleDirectoryReader(
-        input_files=["data/catalog-2022-2023.pdf"]
-    ).load_data()
-    ub_index = VectorStoreIndex.from_documents(ub_docs)
-    ub_index.storage_context.persist(persist_dir="ub_lyft")
+    # ub_docs = SimpleDirectoryReader(
+    #     input_files=["data/catalog-2022-2023.pdf"]
+    # ).load_data()
+    # ub_index = VectorStoreIndex.from_documents(ub_docs)
+    # ub_index.storage_context.persist(persist_dir="ub_lyft")
     
 
-    # create indices
-    #lyft_index = VectorStoreIndex.from_documents(lyft_docs)
-    #uber_index = VectorStoreIndex.from_documents(uber_docs)
-    #ub_index = VectorStoreIndex.from_documents(ub_docs)
+    # Load indices from persisted storage
+    lyft_storage_context = StorageContext.from_defaults(persist_dir="storage_lyft")
+    lyft_index = load_index_from_storage(lyft_storage_context)
+
+    uber_storage_context = StorageContext.from_defaults(persist_dir="storage_uber")
+    uber_index = load_index_from_storage(uber_storage_context)
 
     # create query engines
     lyft_engine = lyft_index.as_query_engine(similarity_top_k=3)
     uber_engine = uber_index.as_query_engine(similarity_top_k=3)
-    ub_engine = ub_index.as_query_engine(similarity_top_k=3)
 
     # create query engine tools
     query_engine_tools = [
@@ -143,16 +150,6 @@ def main():
                 ),
             ),
         ),
-        QueryEngineTool(
-            query_engine=ub_engine,
-            metadata=ToolMetadata(
-                name="ub_catalog",
-                description=(
-                    "University of Bridgeport catalog 2022-2023. "
-                    "Use a plain text question as input to the tool."
-                ),
-            ),
-        ),
     ]
 
     # Create ReAct Agent using RAG QueryEngine Tools
@@ -162,19 +159,18 @@ def main():
         verbose=True,
     )
 
-    response = agent.chat("What was Lyft's revenue in 2021?")
+    ctx = Context(agent)
+
+    handler = agent.run("What was Lyft's revenue in 2021?", ctx=ctx)
+    response = await handler
     print(str(response))
 
-    response = agent.chat("What was Uber's revenue in 2021?")
-    print(str(response))
-
-    response = agent.chat(
-        "Can you give me brief description about Computer Vision course at University of Bridgeport?"
-    )
+    handler = agent.run("What was Uber's revenue in 2021?", ctx=ctx)
+    response = await handler
     print(str(response))
 
 
 if __name__ == "__main__":
-    sys.exit(int(main() or 0))
+    asyncio.run(main())
 
  

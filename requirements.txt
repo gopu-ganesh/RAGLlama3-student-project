@@ -1,13 +1,17 @@
 # Core libraries
-llama-index==0.9.1
-transformers==4.31.0
-torch==2.2.0
-huggingface-hub==0.16.4
-accelerate==0.20.3
+llama-index
+llama-index-embeddings-huggingface
+llama-index-llms-huggingface
+transformers
+torch
+huggingface-hub
+accelerate
 
-# Utilities used in your repo
-nest-asyncio==1.5.8
+# Sentence embeddings (required for HuggingFaceEmbedding)
+sentence-transformers
 
-# Optional (only if you plan 4-bit/model-optimizations or sentence embeddings)
-# bitsandbytes==0.41.0
-# sentence-transformers==2.2.2
+# Utilities
+nest-asyncio
+
+# 4-bit quantization
+bitsandbytes
