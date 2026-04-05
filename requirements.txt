@@ -1,0 +1,17 @@
+# Core libraries
+llama-index
+llama-index-embeddings-huggingface
+llama-index-llms-huggingface
+transformers
+torch
+huggingface-hub
+accelerate
+
+# Sentence embeddings (required for HuggingFaceEmbedding)
+sentence-transformers
+
+# Utilities
+nest-asyncio
+
+# 4-bit quantization
+bitsandbytes
