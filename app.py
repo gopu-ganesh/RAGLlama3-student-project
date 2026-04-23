@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import asyncio
@@ -92,7 +92,7 @@ async def startup():
     ]
 
     agent = ReActAgent(tools=tools, llm=llm, verbose=True)
-    print("✅ Agent ready!")
+    print("Agent ready!")
 
 @app.post("/ask")
 async def ask(query: Query):
@@ -105,17 +105,3 @@ async def ask(query: Query):
 @app.get("/health")
 def health():
     return {"status": "ok"}
-```
-
----
-
-**`README.md`** — this tells HuggingFace Spaces how to run your app:
-```
----
-title: RAGLlama3
-emoji: 🔍
-colorFrom: purple
-colorTo: blue
-sdk: docker
-pinned: false
----
